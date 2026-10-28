@@ -1,7 +1,8 @@
 name: selftest
 
+# AI Kit rule (2026-10-28): no automatic CI to save compute. Agents verify with
+# local test/build; run this by hand from Actions > Run workflow when needed.
 on:
-  pull_request:
   workflow_dispatch:
 
 jobs:
