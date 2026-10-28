@@ -8,6 +8,8 @@ name: Architecture
 # local test/build; run this by hand from Actions > Run workflow when needed.
 on:
   workflow_dispatch:
+
+# No default token scopes; the job below grants only what it needs.
 permissions: {}
 
 jobs:
