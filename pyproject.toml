@@ -18,5 +18,8 @@ pr_redteam = "pr_redteam.cli:main"
 [tool.setuptools]
 packages = ["pr_redteam"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.ruff]
 line-length = 88

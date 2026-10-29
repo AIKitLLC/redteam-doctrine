@@ -1,0 +1,8 @@
+{:candidates [
+ {:score 1.0
+  :language "python"
+  :left {:file "src/planted_dup.py", :start-line 9, :end-line 23}
+  :right {:file "src/planted_dup.py", :start-line 26, :end-line 40}
+  :left-nodes 143
+  :right-nodes 143}
+]}

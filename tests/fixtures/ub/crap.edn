@@ -1,0 +1,7 @@
+{:entries [
+  {:name "complex_decision", :namespace "planted_crap", :complexity 27, :coverage 0.0, :crap 756.0}
+  {:name "summarize_orders", :namespace "planted_dup", :complexity 4, :coverage 0.0, :crap 20.0}
+  {:name "summarize_refunds", :namespace "planted_dup", :complexity 4, :coverage 0.0, :crap 20.0}
+  {:name "classify", :namespace "planted_mutation", :complexity 2, :coverage 100.0, :crap 2.0}
+  {:name "is_adult", :namespace "clean_code", :complexity 1, :coverage 100.0, :crap 1.0}
+]}
