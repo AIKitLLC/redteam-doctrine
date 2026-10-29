@@ -46,6 +46,30 @@
     "checks": {
       "additionalProperties": false,
       "properties": {
+        "crap": {
+          "enum": [
+            "measured",
+            "unsupported",
+            "notRun"
+          ],
+          "type": "string"
+        },
+        "duplication": {
+          "enum": [
+            "measured",
+            "unsupported",
+            "notRun"
+          ],
+          "type": "string"
+        },
+        "mutation": {
+          "enum": [
+            "measured",
+            "unsupported",
+            "notRun"
+          ],
+          "type": "string"
+        },
         "unresolvedSymbols": {
           "enum": [
             "measured",
@@ -70,7 +94,15 @@
     "counters": {
       "additionalProperties": false,
       "properties": {
+        "crapFunctionsOverThreshold": {
+          "minimum": 0,
+          "type": "integer"
+        },
         "deadCodeCandidates": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "duplicatePairsOverThreshold": {
           "minimum": 0,
           "type": "integer"
         },
@@ -201,7 +233,6 @@
         "required": [
           "gate",
           "file",
-          "line",
           "evidence"
         ],
         "type": "object"

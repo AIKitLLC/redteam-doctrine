@@ -18,6 +18,8 @@ import tempfile
 import tomllib
 from pathlib import Path
 
+from .ub_gates import evaluate_ub_gates
+
 CORE_VERSION = "0.1.0"
 
 SECRET_PATTERNS = [
@@ -316,7 +318,10 @@ def build_verdict(repo: Path, base: str, head: str, actor_app: str,
                   policy_version: int = 1, actor_kind: str = "unknown",
                   agent_id: str = "", task_id: str = "", attempt: int = 0,
                   warn_as_block: bool = False,
-                  self_merge_enabled: bool = False) -> dict:
+                  self_merge_enabled: bool = False,
+                  ub_metrics_dir: str | None = None,
+                  crap_threshold: float = 10,
+                  dup_threshold: float = 0.8) -> dict:
     scope = collect_diff_scope(repo, base, head)
     added = _added_lines(repo, base, head)
     unresolved, findings = count_unresolved_symbols(repo, base, head)
@@ -358,6 +363,20 @@ def build_verdict(repo: Path, base: str, head: str, actor_app: str,
     )
     actor = {"app": actor_app, "runId": run_id, "kind": actor_kind,
              "agentId": agent_id, "taskId": task_id, "attempt": attempt}
+    checks = unresolved_symbols_check(scope["files"])
+    tests = {"redOnBase": False, "greenOnHead": False,
+             "changedLinesCoveredPercent": 0, "mutationSurvivorsSampled": 0}
+    if ub_metrics_dir is not None:
+        # Phase 1 (issue #37): ub gates are advisory. Their counters,
+        # checks, and findings merge in as evidence only, after the
+        # verdict word and routing are already fixed above, so they can
+        # never change the verdict in this phase.
+        ub = evaluate_ub_gates(ub_metrics_dir, crap_threshold, dup_threshold)
+        counters.update(ub["counters"])
+        checks.update(ub["checks"])
+        tests["mutationSurvivorsSampled"] = ub["tests"][
+            "mutationSurvivorsSampled"]
+        findings = findings + ub["findings"]
     return {
         "schemaVersion": 1,
         "doctrineVersion": "doctrine-v0.1.0-draft",
@@ -366,10 +385,9 @@ def build_verdict(repo: Path, base: str, head: str, actor_app: str,
                    "coreVersion": CORE_VERSION},
         "actor": actor,
         "attestation": "",
-        "checks": unresolved_symbols_check(scope["files"]),
+        "checks": checks,
         "counters": counters,
-        "tests": {"redOnBase": False, "greenOnHead": False,
-                  "changedLinesCoveredPercent": 0, "mutationSurvivorsSampled": 0},
+        "tests": tests,
         "verdict": verdict_word,
         "routing": routing,
         "findings": findings,

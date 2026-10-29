@@ -79,8 +79,10 @@ Primary counters: `newSmells`, `responsibilityShifts`,
   head must be green. A test green on both sides proves nothing.
 - `diff-cover` produces `changedLinesCoveredPercent` for the diff only.
 - Double-run determinism check per the Determinism contract below.
-- `mutmut` only in the deep tier, sampled on changed functions, timeboxed,
-  advisory and never blocking.
+- `mutator` (unclebob/mutator, pinned per docs/UB-GATES.md) is the single
+  owner of the mutation category (owner decision D2, 2026-10-28, issue
+  #37): deep tier only, differential on changed functions, sampled,
+  timeboxed, advisory and never blocking.
 
 Primary fields: `tests.redOnBase`, `tests.greenOnHead`,
 `changedLinesCoveredPercent`, `nondeterministicDiffLines`,

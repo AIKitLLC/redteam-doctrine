@@ -30,7 +30,10 @@ def _load_verdict(path: str) -> dict:
 
 def cmd_run(args: argparse.Namespace) -> int:
     verdict = build_verdict(
-        Path(args.repo), args.base, args.head, args.actor_app, args.run_id
+        Path(args.repo), args.base, args.head, args.actor_app, args.run_id,
+        ub_metrics_dir=args.ub_metrics_dir,
+        crap_threshold=args.crap_threshold,
+        dup_threshold=args.dup_threshold,
     )
     jsonschema.validate(verdict, _load_schema())
     Path(args.out).write_text(json.dumps(verdict, indent=2, sort_keys=True) + "\n")
@@ -63,6 +66,11 @@ def main() -> int:
     run.add_argument("--out", default="verdict.json")
     run.add_argument("--actor-app", default="pr-redteam")
     run.add_argument("--run-id", default="local")
+    run.add_argument("--ub-metrics-dir", default=None,
+                     help="metrics dir with crap.edn / dry.edn / mutate/*.edn "
+                          "snapshots from the ub tools (issue #37, advisory)")
+    run.add_argument("--crap-threshold", type=float, default=10)
+    run.add_argument("--dup-threshold", type=float, default=0.8)
     run.set_defaults(func=cmd_run)
 
     verify = sub.add_parser("verify")
