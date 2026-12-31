@@ -1,0 +1,14 @@
+{
+  "inputSha256": "fc5e079649ad654e5c69fd93fbef1f23b9c11015df9a4018efc90c4bdaa27978",
+  "work": {
+    "planBytes": 10462592,
+    "framesPainted": 145,
+    "macroblocksCoded": 94340,
+    "maskBytes": 3657933,
+    "outputBytes": 2132004
+  },
+  "physical": {
+    "coldWallMs": 1500,
+    "peakFootprintKb": 49152
+  }
+}

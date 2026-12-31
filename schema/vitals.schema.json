@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vitals receipt",
+  "description": "What one program run used. `work` and `outputs` are exact and repeat for the same input; `physical` depends on the machine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "workload", "engineVersion", "work", "outputs", "physical"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "inputSha256"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "inputSha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "engineVersion": {"type": "string", "minLength": 1},
+    "work": {"type": "object", "additionalProperties": {"$ref": "#/$defs/reading"}},
+    "outputs": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha256"}},
+    "physical": {"type": "object", "additionalProperties": {"$ref": "#/$defs/reading"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "reading": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state", "value"],
+          "properties": {"state": {"const": "measured"}, "value": {"type": "integer", "minimum": 0}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["state"],
+          "properties": {"state": {"enum": ["unsupported", "notRun"]}}
+        }
+      ]
+    }
+  }
+}

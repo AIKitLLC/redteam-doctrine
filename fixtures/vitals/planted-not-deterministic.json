@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "workload": {
+    "id": "cinetic-five-moves-1080x1920",
+    "inputSha256": "fc5e079649ad654e5c69fd93fbef1f23b9c11015df9a4018efc90c4bdaa27978"
+  },
+  "engineVersion": "cinetic-alien-1",
+  "work": {
+    "planBytes": {
+      "state": "measured",
+      "value": 10462592
+    },
+    "framesPainted": {
+      "state": "measured",
+      "value": 145
+    },
+    "framesHeld": {
+      "state": "measured",
+      "value": 290
+    },
+    "macroblocksCoded": {
+      "state": "measured",
+      "value": 94339
+    },
+    "macroblocksSkipped": {
+      "state": "measured",
+      "value": 3455260
+    },
+    "glyphs": {
+      "state": "measured",
+      "value": 103
+    },
+    "maskBytes": {
+      "state": "measured",
+      "value": 3657933
+    },
+    "outputBytes": {
+      "state": "measured",
+      "value": 2132004
+    },
+    "cacheHits": {
+      "state": "notRun"
+    }
+  },
+  "outputs": {
+    "filmMp4": "cc622469a1c5b3fb216ef4ea0397b40130ff2bdd489f5c8b95801c7a7b0ccb71"
+  },
+  "physical": {
+    "coldWallMs": {
+      "state": "measured",
+      "value": 370
+    },
+    "peakFootprintKb": {
+      "state": "measured",
+      "value": 29552
+    }
+  }
+}
