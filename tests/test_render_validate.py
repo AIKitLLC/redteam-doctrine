@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from pr_redteam.core import build_verdict
+from pr_redteam.core import build_verdict, render_pr_comment_from_verdict
 
 ROOT = Path(__file__).parent.parent
 
@@ -71,3 +71,17 @@ def test_verify_still_rejects_schema_invalid_verdict(tmp_path: Path) -> None:
     _, invalid = _make_verdicts(tmp_path)
     bad = _run_cli("verify", "--verdict", str(invalid))
     assert bad.returncode != 0
+
+
+def test_render_prints_finding_without_line() -> None:
+    root = Path(__file__).parent.parent
+    head = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    verdict = build_verdict(
+        root, head, head, "app", "run", ub_metrics_dir=str(root / "tests" / "fixtures" / "ub")
+    )
+    crap = [f for f in verdict["findings"] if "line" not in f]
+    assert crap
+    comment = render_pr_comment_from_verdict(verdict, "0" * 64)
+    assert f"finding: {crap[0]['gate']} {crap[0]['file']} {crap[0]['evidence']}" in comment
