@@ -36,6 +36,42 @@ def test_parse_edn_rejects_garbage() -> None:
         parse_edn("{:entries [")
 
 
+@pytest.mark.parametrize("escape", ["\\uZZZZ", "\\u+041", "\\u41"])
+def test_parse_edn_rejects_malformed_unicode_escape(escape: str) -> None:
+    with pytest.raises(EdnError):
+        parse_edn(f'"{escape}"')
+
+
+@pytest.mark.parametrize("text", [
+    '{:entries [{:name "\\uZZZZ"}]}', "[" * 100_000, "{:entries " + "9" * 5_000 + "}",
+], ids=["unicode", "nesting", "huge-integer"])
+@pytest.mark.parametrize("name, check", [
+    ("crap.edn", "crap"), ("dry.edn", "duplication"), ("mutate/a.edn", "mutation"),
+])
+def test_unreadable_snapshot_is_unsupported_not_an_exception(
+    tmp_path: Path, text: str, name: str, check: str,
+) -> None:
+    path = tmp_path / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text)
+    assert evaluate_ub_gates(tmp_path)["checks"][check] == "unsupported"
+
+
+def test_duplicate_candidate_with_non_map_side_is_still_counted(tmp_path: Path) -> None:
+    (tmp_path / "dry.edn").write_text('{:candidates [{:score 0.99 :left "x" :right 3}]}')
+    result = evaluate_ub_gates(tmp_path)
+    assert result["checks"]["duplication"] == "measured"
+    assert result["counters"]["duplicatePairsOverThreshold"] == 1
+
+
+def test_unreadable_metrics_dir_is_unsupported(tmp_path: Path, monkeypatch) -> None:
+    def denied(self):
+        raise PermissionError(13, "denied", str(self))
+
+    monkeypatch.setattr(Path, "is_file", denied)
+    assert evaluate_ub_gates(tmp_path)["checks"]["crap"] == "unsupported"
+
+
 # --- evaluate_ub_gates against the measured snapshots ---------------------
 
 
