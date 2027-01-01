@@ -309,3 +309,20 @@ def test_render_is_keyword_based(repo: Path) -> None:
     assert any(line.startswith("nextAction: ") for line in lines)
     assert "|" not in comment
     assert "**" not in comment
+
+
+def test_render_ub_finding_without_line(repo: Path) -> None:
+    base = git(repo, "rev-parse", "HEAD")
+    head = commit_change(repo, "def answer():\n    return 47\n")
+    metrics = Path(__file__).parent / "fixtures" / "ub"
+    verdict = build_verdict(repo, base, head, "test", "1", ub_metrics_dir=str(metrics))
+
+    finding = next(item for item in verdict["findings"] if "line" not in item)
+    comment = render_pr_comment_from_verdict(
+        verdict, hash_normalized_verdict(verdict)
+    )
+
+    assert (
+        f"finding: {finding['gate']} {finding['file']} {finding['evidence']}"
+        in comment
+    )
