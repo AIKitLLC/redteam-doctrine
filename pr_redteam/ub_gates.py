@@ -37,6 +37,7 @@ class EdnError(ValueError):
 
 
 _TOKEN_END = set(" \t\r\n,[]{}();\"")
+_HEX4_RE = re.compile(r"[0-9a-fA-F]{4}")
 _INT_RE = re.compile(r"^[+-]?\d+$")
 _FLOAT_RE = re.compile(r"^[+-]?(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?$")
 
@@ -54,7 +55,10 @@ def _read_string(text: str, start: int) -> tuple[str, int]:
                 break
             esc = text[i]
             if esc == "u":
-                out.append(chr(int(text[i + 1:i + 5], 16)))
+                digits = text[i + 1:i + 5]
+                if not _HEX4_RE.fullmatch(digits):
+                    raise EdnError(f"invalid unicode escape: {digits!r}")
+                out.append(chr(int(digits, 16)))
                 i += 5
                 continue
             out.append({"n": "\n", "t": "\t", "r": "\r"}.get(esc, esc))
@@ -170,7 +174,8 @@ def _load_snapshot(path: Path):
         return None, _NOT_RUN
     try:
         return parse_edn(path.read_text()), _MEASURED
-    except (EdnError, UnicodeDecodeError, OSError):
+    except (ValueError, RecursionError, OSError):
+        # ValueError covers EdnError, bad UTF-8 and integers past the digit limit.
         return None, _UNSUPPORTED
 
 
@@ -238,8 +243,10 @@ def _evaluate_duplication(metrics_dir: Path, dup_threshold: float,
         if not _is_number(score) or score < dup_threshold:
             continue
         count += 1
-        left = candidate.get("left") or {}
-        right = candidate.get("right") or {}
+        left, right = (
+            side if isinstance(side, dict) else {}
+            for side in (candidate.get("left"), candidate.get("right"))
+        )
         finding = {
             "gate": "duplicatePairsOverThreshold",
             "file": str(left.get("file") or "unknown"),
