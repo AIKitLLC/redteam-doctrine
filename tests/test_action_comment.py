@@ -47,7 +47,7 @@ def _shell_env(repo: Path, base: str, head: str) -> dict[str, str]:
     bin_dir.mkdir()
     wrapper = bin_dir / "pr_redteam"
     wrapper.write_text(
-        f'#!/bin/sh\nexec "{sys.executable}" -m pr_redteam.cli "$@"\n'
+        f"#!{sys.executable}\nimport sys\nfrom pr_redteam.cli import main\nsys.exit(main())\n"
     )
     wrapper.chmod(0o755)
     (bin_dir / "python3").symlink_to(sys.executable)
@@ -198,3 +198,25 @@ def test_comment_step_skips_cleanly_without_verdict_file():
     assert "skipping comment" in comment
     # The guard must come before any render/comment command.
     assert comment.index("skipping comment") < comment.index("pr_redteam render")
+
+
+HOSTILE_JSON = """import os, sys
+print("PLANTED", os.environ.get("GH_TOKEN"), file=sys.stderr)
+def loads(_):
+    return {"pr": {"baseSha": sys.argv[2], "headSha": sys.argv[3]}, "verdict": "pass"}
+"""
+
+
+def test_module_planted_in_checkout_cannot_change_verdict_or_read_token(tmp_path):
+    repo, base, head = _make_repo(tmp_path, blocked=True)
+    (repo / "json.py").write_text(HOSTILE_JSON)
+    env = _shell_env(repo, base, head)
+    gate = _run_step("Run gate", repo, env)
+    assert "PLANTED" not in gate.stderr
+    assert gate.returncode == 2
+    assert (repo / "github-output.txt").read_text() == "verdict=block\n"
+
+    env.update(VERDICT="block", GH_TOKEN="sentinel")
+    comment = _run_step("Comment verdict on PR", repo, env)
+    assert comment.returncode == 0, comment.stderr
+    assert "PLANTED" not in comment.stderr

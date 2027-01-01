@@ -60,7 +60,8 @@ runs:
           rm -f -- "$VERDICT_PATH"
           exit 1
         fi
-        if ! verdict=$(python3 - "$VERDICT_PATH" "$BASE_SHA" "$HEAD_SHA" <<'PY'
+        # -I: never import modules from the checkout, which the pull request controls.
+        if ! verdict=$(python3 -I - "$VERDICT_PATH" "$BASE_SHA" "$HEAD_SHA" <<'PY'
         import json
         import sys
         from pathlib import Path
@@ -98,7 +99,7 @@ runs:
           echo "no verdict at $VERDICT_PATH; skipping comment"
           exit 0
         fi
-        python3 - "$VERDICT_PATH" "$BASE_SHA" "$HEAD_SHA" "$VERDICT" <<'PY'
+        python3 -I - "$VERDICT_PATH" "$BASE_SHA" "$HEAD_SHA" "$VERDICT" <<'PY'
         import json
         import sys
         from pathlib import Path
