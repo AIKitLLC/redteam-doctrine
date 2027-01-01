@@ -1,5 +1,6 @@
 import json
 import subprocess
+import os
 from pathlib import Path
 
 import jsonschema
@@ -64,12 +65,19 @@ def test_duplicate_candidate_with_non_map_side_is_still_counted(tmp_path: Path) 
     assert result["counters"]["duplicatePairsOverThreshold"] == 1
 
 
-def test_unreadable_metrics_dir_is_unsupported(tmp_path: Path, monkeypatch) -> None:
-    def denied(self):
-        raise PermissionError(13, "denied", str(self))
-
-    monkeypatch.setattr(Path, "is_file", denied)
-    assert evaluate_ub_gates(tmp_path)["checks"]["crap"] == "unsupported"
+@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores directory permissions")
+@pytest.mark.parametrize("locked, checks", [
+    (".", {"crap": "unsupported", "duplication": "unsupported", "mutation": "unsupported"}),
+    ("mutate", {"crap": "notRun", "duplication": "notRun", "mutation": "unsupported"}),
+])
+def test_unreadable_directory_is_unsupported(tmp_path: Path, locked: str, checks: dict) -> None:
+    (tmp_path / "mutate").mkdir()
+    target = tmp_path / locked
+    target.chmod(0)
+    try:
+        assert evaluate_ub_gates(tmp_path)["checks"] == checks
+    finally:
+        target.chmod(0o700)
 
 
 # --- evaluate_ub_gates against the measured snapshots ---------------------
