@@ -170,9 +170,9 @@ def parse_edn(text: str):
 
 def _load_snapshot(path: Path):
     """Return (data, status): parsed snapshot, or (None, applicability)."""
-    if not path.is_file():
-        return None, _NOT_RUN
     try:
+        if not path.is_file():
+            return None, _NOT_RUN
         return parse_edn(path.read_text()), _MEASURED
     except (ValueError, RecursionError, OSError):
         # ValueError covers EdnError, bad UTF-8 and integers past the digit limit.

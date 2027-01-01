@@ -59,7 +59,17 @@ def test_unreadable_snapshot_is_unsupported_not_an_exception(
 
 def test_duplicate_candidate_with_non_map_side_is_still_counted(tmp_path: Path) -> None:
     (tmp_path / "dry.edn").write_text('{:candidates [{:score 0.99 :left "x" :right 3}]}')
-    assert evaluate_ub_gates(tmp_path)["checks"]["duplication"] == "measured"
+    result = evaluate_ub_gates(tmp_path)
+    assert result["checks"]["duplication"] == "measured"
+    assert result["counters"]["duplicatePairsOverThreshold"] == 1
+
+
+def test_unreadable_metrics_dir_is_unsupported(tmp_path: Path, monkeypatch) -> None:
+    def denied(self):
+        raise PermissionError(13, "denied", str(self))
+
+    monkeypatch.setattr(Path, "is_file", denied)
+    assert evaluate_ub_gates(tmp_path)["checks"]["crap"] == "unsupported"
 
 
 # --- evaluate_ub_gates against the measured snapshots ---------------------
