@@ -98,10 +98,11 @@ def test_ceiling_that_cannot_be_compared_is_not_a_verdict(
 
 
 @pytest.mark.parametrize("document", ["{}", '{"inputSha256": "%s", "work": {}, "physical": {}}' % ("0" * 64)])
-def test_empty_base_is_not_a_verdict(tmp_path: Path, document: str) -> None:
-    base = tmp_path / "base.json"
-    base.write_text(document)
-    assert main([f"--base-budget={base}", str(DIR / "budget.json"), CLEAN, CLEAN]) == 2
+def test_empty_budget_is_not_a_verdict(tmp_path: Path, document: str) -> None:
+    empty, good = tmp_path / "empty.json", DIR / "budget.json"
+    empty.write_text(document)
+    assert main([f"--base-budget={empty}", str(good), CLEAN, CLEAN]) == 2
+    assert main([f"--base-budget={good}", str(empty), CLEAN, CLEAN]) == 2
 
 
 def test_counter_without_budget_warns() -> None:
@@ -112,11 +113,49 @@ def test_counter_without_budget_warns() -> None:
     assert gates(result) == {"vitalsNotBudgeted"}
 
 
-@pytest.mark.parametrize("name", ["elapsed", "wall_ms", "latency", "cpuTime", "memoryBytes", "peakRSSKb", "durationNs"])
+@pytest.mark.parametrize("name", ["elapsed", "wall_ms", "latency", "cpuTime", "memoryBytes", "peakRSSKb", "durationNs", "wallMillis", "heapBytes"])
 def test_machine_reading_among_counters_blocks(name: str) -> None:
     run = load("clean-run")
     run["work"][name] = {"state": "measured", "value": 1}
     assert gates(evaluate_vitals(load("budget"), [run, run], load("budget"))) == {"vitalsPhysicalInWork"}
+
+
+@pytest.mark.parametrize("name", ["timeSteps", "secondPassFrames", "durationFrames", "memoryAllocations", "usRecords"])
+def test_exact_counter_is_not_taken_for_a_machine_reading(name: str) -> None:
+    budget, run = load("budget"), load("clean-run")
+    run["work"][name] = {"state": "measured", "value": 1}
+    budget["work"][name] = 1
+    assert evaluate_vitals(budget, [run, run], budget)["verdict"] == "pass"
+
+
+@pytest.mark.parametrize(("part", "name"), [("work", "diskBytesWritten"), ("physical", "warmWallMs")])
+def test_added_budget_warns(part: str, name: str) -> None:
+    budget, run = load("budget"), load("clean-run")
+    run[part][name] = {"state": "measured", "value": 1}
+    budget[part][name] = 10**12
+    result = evaluate_vitals(budget, [run, run], load("budget"))
+    assert result["verdict"] == "warn"
+    assert gates(result) == {"vitalsBudgetAdded"}
+
+
+@pytest.mark.parametrize("part", ["outputs", "engineVersion"])
+def test_output_or_engine_that_differs_blocks(part: str) -> None:
+    other = load("clean-run")
+    other[part] = {"filmMp4": "0" * 64} if part == "outputs" else "other"
+    assert gates(evaluate_vitals(load("budget"), [load("clean-run"), other], load("budget"))) == {"vitalsNotDeterministic"}
+
+
+def test_block_exits_1() -> None:
+    planted = str(DIR / "planted-over-budget.json")
+    assert main([*BUDGETS, planted, planted]) == 1
+
+
+@pytest.mark.parametrize("text", ["[" * 200_000, '{"schemaVersion": "1.0", "schemaVersion": "1.0"}'])
+def test_hostile_json_is_not_a_verdict(tmp_path: Path, capsys: pytest.CaptureFixture[str], text: str) -> None:
+    path = tmp_path / "r.json"
+    path.write_text(text)
+    assert main([*BUDGETS, str(path), CLEAN]) == 2
+    assert json.loads(capsys.readouterr().out)["verdict"] is None
 
 
 def test_input_swapped_together_with_budget_blocks() -> None:

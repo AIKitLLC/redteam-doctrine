@@ -69,14 +69,16 @@ that is not a whole number gives no verdict.
 | `vitalsPhysicalInWork` | block | a time or footprint sits among exact counters |
 | `vitalsWorkOverBudget` | block | a counter exceeds its budget |
 | `vitalsNotMeasured` | block (work), warn (physical) | a budgeted reading was not taken |
-| `vitalsBudgetRaised` | block | a budget is higher than, or missing from, the base |
+| `vitalsBudgetRaised` | block | a budget is higher than the base, or was removed |
 | `vitalsPhysicalOverBudget` | warn | time or footprint exceeds its budget |
 | `vitalsNotBudgeted` | warn | a reading was taken but has no budget |
+| `vitalsBudgetAdded` | warn | a budget is new, so the base has nothing to compare it with |
 | `vitalsBaseNotCompared` | warn | `--new-budget` was given |
 
 `vitalsPhysicalInWork` reads words in the counter's name (`elapsed`,
 `wall_ms`, `memoryBytes`). Names are the contract: a time under a
-misleading name is not caught here, only if it fails to repeat.
+name outside its word list is not caught here, only if it fails to
+repeat. A work counter that the list flags needs a different name.
 
 Exit 0 pass or warn, 1 block, 2 no verdict. It is not wired into
 `verdict.json`; that would be a separate step, as with the ub gates.

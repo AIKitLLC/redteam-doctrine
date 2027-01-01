@@ -16,10 +16,14 @@ from typing import Any
 import jsonschema
 
 SCHEMA_DIR = Path(__file__).parent.parent / "schema"
-# Words in a counter name that belong to the machine, not to the program.
-PHYSICAL_WORDS = frozenset(
-    "ns us ms sec secs second seconds minutes time elapsed latency duration rss footprint memory".split()
+# A name belongs to the machine when one of these words is in it ...
+MACHINE_ANYWHERE = frozenset("elapsed latency rss footprint walltime runtime".split())
+# ... or when one of these ends it, size units aside (`cpuTime`, `wallMs`, `memoryBytes`).
+MACHINE_AT_END = frozenset(
+    "ns us ms sec secs second seconds minutes millis milliseconds micros microseconds"
+    " nanos nanoseconds time clock duration memory heap resident".split()
 )
+SIZE_UNITS = frozenset("bytes kb mb gb kib mib gib".split())
 
 
 def _finding(gate: str, level: str, name: str, detail: str) -> dict[str, str]:
@@ -27,8 +31,12 @@ def _finding(gate: str, level: str, name: str, detail: str) -> dict[str, str]:
 
 
 def _is_physical(name: str) -> bool:
-    words = re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+", name)
-    return any(word.lower() in PHYSICAL_WORDS for word in words)
+    words = [word.lower() for word in re.findall(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+", name)]
+    if MACHINE_ANYWHERE.intersection(words):
+        return True
+    while words and words[-1] in SIZE_UNITS:
+        words.pop()
+    return bool(words) and words[-1] in MACHINE_AT_END
 
 
 def _validate(document: Any, schema_name: str) -> None:
@@ -77,8 +85,10 @@ def evaluate_vitals(
                 elif reading["value"] > limit:
                     gate = "vitalsWorkOverBudget" if part == "work" else "vitalsPhysicalOverBudget"
                     found.append(_finding(gate, level, name, f"{reading['value']} > {limit}"))
-            old = base_budget[part].get(name, limit)
-            if limit > old:
+            old = base_budget[part].get(name)
+            if old is None:
+                found.append(_finding("vitalsBudgetAdded", "warn", name, f"no base to compare {limit} with: owner decision"))
+            elif limit > old:
                 found.append(_finding("vitalsBudgetRaised", "block", name, f"{old} -> {limit}: owner decision"))
         for name in base_budget[part]:
             if name not in budget[part]:
@@ -101,8 +111,15 @@ def _reject_constant(name: str) -> None:
     raise ValueError(f"{name} is not a number this gate can compare")
 
 
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    document = dict(pairs)
+    if len(document) != len(pairs):
+        raise ValueError("a key appears twice in one object")
+    return document
+
+
 def _load(path: Path) -> Any:
-    return json.loads(path.read_text(), parse_constant=_reject_constant)
+    return json.loads(path.read_text(), parse_constant=_reject_constant, object_pairs_hook=_unique_keys)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -119,7 +136,7 @@ def main(argv: list[str] | None = None) -> int:
             [_load(path) for path in args.receipts],
             None if args.new_budget else _load(args.base_budget),
         )
-    except (OSError, ValueError, KeyError, jsonschema.ValidationError) as error:
+    except (OSError, RecursionError, ValueError, KeyError, jsonschema.ValidationError) as error:
         # A gate that could not read its evidence has no verdict (principle 9).
         print(json.dumps({"verdict": None, "error": str(error).splitlines()[0]}))
         return 2
