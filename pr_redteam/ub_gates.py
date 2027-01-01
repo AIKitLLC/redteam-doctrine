@@ -266,7 +266,12 @@ def _evaluate_duplication(metrics_dir: Path, dup_threshold: float,
 
 def _evaluate_mutation(metrics_dir: Path, findings: list):
     mutate_dir = metrics_dir / "mutate"
-    files = sorted(mutate_dir.glob("*.edn")) if mutate_dir.is_dir() else []
+    try:
+        files = sorted(path for path in mutate_dir.iterdir() if path.suffix == ".edn")
+    except (FileNotFoundError, NotADirectoryError):
+        files = []
+    except OSError:
+        return 0, _UNSUPPORTED
     if not files:
         return 0, _NOT_RUN
     survivors = 0
