@@ -442,9 +442,10 @@ def render_pr_comment_from_verdict(verdict: dict, verdict_hash: str) -> str:
         ]
     if verdict["findings"]:
         for finding in verdict["findings"]:
+            # `line` is optional in the schema; CRAP findings have none.
+            line = f":{finding['line']}" if "line" in finding else ""
             lines.append(
-                f"finding: {finding['gate']} "
-                f"{finding['file']}:{finding['line']} {finding['evidence']}"
+                f"finding: {finding['gate']} {finding['file']}{line} {finding['evidence']}"
             )
     else:
         lines.append("findings: none")
