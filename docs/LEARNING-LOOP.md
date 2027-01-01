@@ -31,7 +31,9 @@ PR authored ──> gate verdict ──> owner merges ──> harvest delta ─�
    --state merged --json ...`), extracts the delta deterministically, and
    writes `lessons/inbox/PR-<n>.md` with frontmatter
    (`pr`, `url`, `merged_at`, `merge_sha`, `status: proposed`).
-   No LLM in the harvest; same input, same files.
+   No LLM in the harvest; same input, same files. A section that opens with
+   `None` teaches nothing, also with `--backfill`. A lesson already `promoted`
+   or `rejected` is never rewritten.
 3. **Distill.** Weekly (or per N merges), an agent reads `lessons/inbox/`,
    deduplicates against current AGENTS.md / DOCTRINE.md, and opens ONE
    distillation PR: instruction edits + each lesson's status line updated
