@@ -442,9 +442,11 @@ def render_pr_comment_from_verdict(verdict: dict, verdict_hash: str) -> str:
         ]
     if verdict["findings"]:
         for finding in verdict["findings"]:
+            location = finding["file"]
+            if finding.get("line") is not None:
+                location += f":{finding['line']}"
             lines.append(
-                f"finding: {finding['gate']} "
-                f"{finding['file']}:{finding['line']} {finding['evidence']}"
+                f"finding: {finding['gate']} {location} {finding['evidence']}"
             )
     else:
         lines.append("findings: none")
