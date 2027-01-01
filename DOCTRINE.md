@@ -39,6 +39,11 @@ Law: name is contract, text is evidence, everything else is noise.
 12. A fix is closed only when a regression test names the behavior it
     claims. An issue closed as "already fixed" without such a test is a
     rumor with a commit hash. (PR #20)
+13. Vitals are decided in code. Work, memory and disk have ceilings
+    checked before they are spent, and exact counters that repeat for
+    the same input; those counters gate. Time and footprint depend on
+    the machine; they are measured outside and warn. The machine never
+    chooses a limit. (`docs/VITALS.md`)
 
 ## What agents may and may not do
 
