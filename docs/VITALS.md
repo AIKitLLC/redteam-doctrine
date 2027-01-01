@@ -76,9 +76,10 @@ that is not a whole number gives no verdict.
 | `vitalsBaseNotCompared` | warn | `--new-budget` was given |
 
 `vitalsPhysicalInWork` reads words in the counter's name (`elapsed`,
-`wall_ms`, `memoryBytes`). Names are the contract: a time under a
-name outside its word list is not caught here, only if it fails to
-repeat. A work counter that the list flags needs a different name.
+`wall_ms`, `memoryBytes`), most of them only at its end. Names are the
+contract: a machine reading named otherwise is not caught here, only if
+it fails to repeat. A work counter that the gate flags needs a different
+name.
 
 Exit 0 pass or warn, 1 block, 2 no verdict. It is not wired into
 `verdict.json`; that would be a separate step, as with the ub gates.

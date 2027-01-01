@@ -138,7 +138,12 @@ def main(argv: list[str] | None = None) -> int:
         )
     except (OSError, RecursionError, ValueError, KeyError, jsonschema.ValidationError) as error:
         # A gate that could not read its evidence has no verdict (principle 9).
-        print(json.dumps({"verdict": None, "error": str(error).splitlines()[0]}))
+        # The rejected value is not printed: printing a deeply nested one fails again.
+        if isinstance(error, jsonschema.ValidationError):
+            reason = f"{error.json_path} fails {error.validator}"
+        else:
+            reason = str(error).splitlines()[0]
+        print(json.dumps({"verdict": None, "error": reason}))
         return 2
     print(json.dumps(result, indent=2, sort_keys=True))
     return 1 if result["verdict"] == "block" else 0

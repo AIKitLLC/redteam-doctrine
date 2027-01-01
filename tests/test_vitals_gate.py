@@ -150,7 +150,11 @@ def test_block_exits_1() -> None:
     assert main([*BUDGETS, planted, planted]) == 1
 
 
-@pytest.mark.parametrize("text", ["[" * 200_000, '{"schemaVersion": "1.0", "schemaVersion": "1.0"}'])
+NESTED = ["[" * depth + "]" * depth for depth in (100, 500, 1_000, 5_000, 200_000)]
+REPEATED_KEY = Path(CLEAN).read_text().replace('"framesPainted"', '"framesPainted": {"state": "notRun"}, "framesPainted"')
+
+
+@pytest.mark.parametrize("text", [*NESTED, REPEATED_KEY], ids=["100", "500", "1000", "5000", "200000", "repeated-key"])
 def test_hostile_json_is_not_a_verdict(tmp_path: Path, capsys: pytest.CaptureFixture[str], text: str) -> None:
     path = tmp_path / "r.json"
     path.write_text(text)
