@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vitals budget",
+  "description": "Ceilings for one workload. `work` blocks when exceeded, `physical` warns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["inputSha256", "work", "physical"],
+  "properties": {
+    "inputSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "work": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/ceiling"}},
+    "physical": {"type": "object", "additionalProperties": {"$ref": "#/$defs/ceiling"}}
+  },
+  "$defs": {
+    "ceiling": {"type": "integer", "minimum": 0}
+  }
+}

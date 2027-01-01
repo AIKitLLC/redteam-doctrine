@@ -57,15 +57,26 @@ two receipts of one workload with a budget:
 python -m pr_redteam.vitals_gate BUDGET RUN1 RUN2 --base-budget BASE
 ```
 
+`BASE` is the budget on the base commit. A workload that has no budget
+there yet passes `--new-budget` instead, which warns. One of the two is
+required. Budgets follow `schema/vitals-budget.schema.json`; a ceiling
+that is not a whole number gives no verdict.
+
 | Gate | Level | Fires when |
 |---|---|---|
-| `vitalsWorkloadChanged` | block | input is not the budgeted input |
+| `vitalsWorkloadChanged` | block | input is not the budgeted input, the budgeted input is not the base input, or the workload ids differ |
 | `vitalsNotDeterministic` | block | work, outputs or version differ between runs |
 | `vitalsPhysicalInWork` | block | a time or footprint sits among exact counters |
 | `vitalsWorkOverBudget` | block | a counter exceeds its budget |
 | `vitalsNotMeasured` | block (work), warn (physical) | a budgeted reading was not taken |
 | `vitalsBudgetRaised` | block | a budget is higher than, or missing from, the base |
 | `vitalsPhysicalOverBudget` | warn | time or footprint exceeds its budget |
+| `vitalsNotBudgeted` | warn | a reading was taken but has no budget |
+| `vitalsBaseNotCompared` | warn | `--new-budget` was given |
+
+`vitalsPhysicalInWork` reads words in the counter's name (`elapsed`,
+`wall_ms`, `memoryBytes`). Names are the contract: a time under a
+misleading name is not caught here, only if it fails to repeat.
 
 Exit 0 pass or warn, 1 block, 2 no verdict. It is not wired into
 `verdict.json`; that would be a separate step, as with the ub gates.
@@ -74,12 +85,14 @@ Exit 0 pass or warn, 1 block, 2 no verdict. It is not wired into
 
 - Planted bad: `fixtures/vitals/planted-*.json`, each blocks with exactly
   the gate it was made for (`tests/test_vitals_gate.py`).
-- Clean: `fixtures/vitals/clean-run-*.json`, two real runs of the
-  reference implementation on an Apple M5 Pro.
+- Clean: `fixtures/vitals/clean-run.json`, one recorded run of the
+  reference implementation on an Apple M5 Pro. The tests pass it twice,
+  so it shows that the gate accepts equal receipts, not that the
+  program repeats. That needs a second recorded run.
 - Runtime: 0.09 s for one gate run on the same machine.
 
 Reference implementation: a film renderer written in Alien, in a private
-repository, so readers here can check the two receipts but not the code.
+repository, so readers here can check the receipt but not the code.
 Limits, counters and eviction rules are leaf modules there: they import
 nothing from the engine, so each is tested and mutated alone.
 One workload and one engine: that shows the rules can be followed, not

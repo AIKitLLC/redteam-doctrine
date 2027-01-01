@@ -18,7 +18,7 @@
     },
     "engineVersion": {"type": "string", "minLength": 1},
     "work": {"type": "object", "additionalProperties": {"$ref": "#/$defs/reading"}},
-    "outputs": {"type": "object", "additionalProperties": {"$ref": "#/$defs/sha256"}},
+    "outputs": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/sha256"}},
     "physical": {"type": "object", "additionalProperties": {"$ref": "#/$defs/reading"}}
   },
   "$defs": {

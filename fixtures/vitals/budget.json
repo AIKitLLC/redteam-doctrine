@@ -5,7 +5,10 @@
     "framesPainted": 145,
     "macroblocksCoded": 94340,
     "maskBytes": 3657933,
-    "outputBytes": 2132004
+    "outputBytes": 2132004,
+    "framesHeld": 290,
+    "macroblocksSkipped": 3455260,
+    "glyphs": 103
   },
   "physical": {
     "coldWallMs": 1500,
