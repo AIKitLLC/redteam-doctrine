@@ -77,7 +77,9 @@ def test_backfill_skips_empty_bodies_and_prefers_delta(tmp_path):
     assert "source: delta" in (tmp_path / "PR-2.md").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("status", ["promoted", "rejected"])
+@pytest.mark.parametrize("status", [
+    "promoted", "rejected", "rejected: duplicate of principle 9", "Promoted", '"rejected"', "promoted # why",
+])
 @pytest.mark.parametrize("include_source", [False, True])
 def test_repeat_harvest_preserves_reviewed_lesson_and_reason(tmp_path, capsys, status, include_source):
     prs = [{"number": 9, "url": "u9", "mergedAt": "2026-10-05T00:22:10Z",
@@ -149,6 +151,7 @@ def test_transferred_repository_url_preserves_reviewed_lesson(tmp_path):
     ("None (proposal only).", None),
     ("None\n\nGenerated with a tool", None),
     ("None of the gates caught a stale base.", "None of the gates caught a stale base."),
+    ("None (of the gates) caught it (PR 35)", "None (of the gates) caught it (PR 35)"),
 ])
 def test_opening_none_line_means_no_lesson(text, expected):
     assert extract_instruction_delta(f"## Instruction delta\n\n{text}\n") == expected

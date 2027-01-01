@@ -29,7 +29,7 @@ HEADING = re.compile(r"^#{2,4}\s+Instruction delta\s*$", re.IGNORECASE)
 SECTION = re.compile(r"^#{2,4}\s+(.+?)\s*$")
 NEXT_HEADING = re.compile(r"^#{1,4}\s+\S")
 COMMENTS = re.compile(r"<!--.*?-->", re.DOTALL)
-EXPLICIT_NONE = re.compile(r"none\.?(\s*\(.*\)\.?)?", re.IGNORECASE)
+EXPLICIT_NONE = re.compile(r"none\.?(\s*\([^()]*\)\.?)?", re.IGNORECASE)
 MAX_BACKFILL_CHARS = 2000
 
 
@@ -130,7 +130,7 @@ def harvest(prs: list[dict], inbox: Path, backfill: bool = False) -> list[str]:
         if path.exists():
             existing = path.read_text(encoding="utf-8")
             fields = _frontmatter(existing)
-            if fields.get("status") in ("promoted", "rejected"):
+            if fields.get("status") not in ("proposed", "proposed-backfill"):
                 incoming = _frontmatter(content)
                 # The URL is not identity: it changes when the repository moves.
                 for field in ("pr", "merge_sha"):
