@@ -52,6 +52,11 @@ jobs:
           "$bin/arcade-log-analysis-summary" "$out/acdc.json"
           echo "== WCA (exploratory) =="
           "$bin/arcade-log-analysis-summary" "$out/wca.json"
+      - name: Add architecture report to job summary
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: python3 .github/arcade-agent/architecture-summary.py "$RUNNER_TEMP/arcade-out/pkg.json"
       - name: Report analysis failure
         if: failure()
         run: echo "::warning title=Architecture analysis failed::arcade-agent did not finish. The job is report-only and does not block this pull request. See the failed step log above."
