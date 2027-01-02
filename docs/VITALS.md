@@ -12,7 +12,11 @@ they can be gated like any other fact. Time stays a measurement.
   processed, bytes planned, bytes written, cache hits. It is an exact
   integer and repeats for the same input on every machine. *Physical* is
   what the machine did: wall time, peak footprint. The two never share a
-  record section, a hash or a gate level.
+  record section, a hash or a gate level. When reporting physical
+  footprint across multi-process or host/worker topologies, report
+  **total host + worker RSS and bundle size** alongside child/kernel
+  numbers, on identical workload scale and resolution (principle 15;
+  `docs/COMPARISON.md`).
 - **V2 Admission before allocation.** Every buffer, file and loop whose
   size depends on input has a named ceiling in one limits module. The
   size is computed and compared before memory is taken. A breach is an
@@ -36,7 +40,10 @@ they can be gated like any other fact. Time stays a measurement.
     reported as `degraded`.
 - **V6 Same input, same bytes.** A cold run, a second cold run and a
   warm run give identical output. No timestamps, no hash-order, no
-  floating point where platforms may differ.
+  floating point where platforms may differ. Where a runtime exposes
+  multiple GC modes, verify dual-GC bit-exact artifact SHA-256 hashes
+  and record exact commit SHA plus host environment metadata
+  (`docs/AUDITOR-PROTOCOL.md`).
 - **V7 Budgets are measured, then only tighten.** A work budget equals
   the measured count. Raising or removing one is an owner decision with
   a written reason. Physical budgets carry headroom and use the median

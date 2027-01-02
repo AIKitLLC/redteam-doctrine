@@ -18,6 +18,11 @@ until the owner promotes a signed doctrine tag.
 - `DOCTRINE.md` — the charter every red-team agent acts under.
 - `SPEC.md` — the full tool-stack spec (gates, counters, profiles,
   determinism contract, threat model, publish manifest).
+- `docs/AUDITOR-PROTOCOL.md` — independent fresh-context, read-only
+  auditor protocol and live adversarial probing matrix (principles 14,
+  16).
+- `docs/COMPARISON.md` — field comparison and dual-rubric benchmark
+  fairness standard (principle 15).
 - `schema/verdict.schema.json` — the verdict contract. Field names enter
   here before any code emits them.
 - `policy/policy.example.json` — per-repo policy shape. Each consuming

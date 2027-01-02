@@ -71,6 +71,10 @@ never invokes the tools. Therefore:
   that 0 was measured).
 - A snapshot that exists but carries no measurement (every CRAP entry
   is nil because coverage was absent) is `unsupported`, not a pass.
+- Any report citing UB gate counters must also disclose untested or
+  unmutated glue LOC and any skipped CI suites (`--skip`) so partial
+  mutation coverage is never presented as full-surface verification
+  (DOCTRINE principles 11 and 15).
 
 ## Run contract
 

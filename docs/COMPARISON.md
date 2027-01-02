@@ -59,3 +59,47 @@ This doctrine decides *what may be believed* — which claims about a change
 are backed by evidence, reproducibly. That is the layer the 2026 field is
 missing, and the layer agent identity/attestation work (A2A signed cards,
 EAS-anchored verdicts) is starting to demand.
+
+*Disclosure:* the comparison tables above are qualitative field synthesis,
+not a measured dual-rubric benchmark. Any quantitative benchmark, ranking,
+or comparison published under this doctrine must satisfy the fairness
+standard below.
+
+## Benchmark and comparison fairness standard (DOCTRINE principle 15)
+
+Every benchmark, scorecard, or competitive comparison is audited against
+four mandatory fairness gates by an independent fresh-context, read-only
+auditor (`docs/AUDITOR-PROTOCOL.md`):
+
+1. **Anti-home-field bias and dual-rubric reporting.**
+   - Never rely solely on rubrics with proprietary or self-branded axis
+     names.
+   - Always run a **Strictly Neutral Industry-Standard Rubric**
+     side-by-side with any custom rubric.
+   - Include a hostile **Production-Buyer Stress Profile** that weights
+     adoption risk, operational maturity, and migration cost.
+   - Credit incumbents fairly for industry-standard equivalents (for
+     example: OSS-Fuzz/ASan, SOC2/SSO, GPU 1080p/4K pipelines, mature
+     package managers).
+   - Report the exact **Home-Field Bias Delta**:
+     `Self/Tilted - Neutral`.
+2. **No unit, resolution, or workload mismatches.**
+   - Verify identical problem scale and output work across every
+     compared system.
+   - Never compare toy or low-resolution micro-scenes (for example,
+     `160x120`) against full production workloads (`1080p`/`4K`), or
+     scalar-only calls against full-allocation pipelines.
+3. **End-to-end footprint and full surface truth.**
+   - Always report **total host + worker RSS and bundle size** alongside
+     child or kernel-only numbers.
+   - Surface regressions alongside wins; zero cherry-picking.
+   - Distinguish real linked and shipped artifacts from header-only
+     checks or `git clone` scaffolds.
+   - Explicitly disclose untested or unmutated glue LOC and any skipped
+     CI suites (`--skip`).
+4. **Zero category errors and honest inferred-metric tagging.**
+   - Never grade a plugin or toolkit above its own host platform without
+     direct proof.
+   - Tag every inferred external or competitor metric explicitly as
+     `[inferred]` / `[suy luận]` with verifiable public sources; zero
+     fabricated numbers.
