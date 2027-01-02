@@ -1,5 +1,7 @@
 # redteam-doctrine
 
+[![Architecture report: arcade-agent](https://img.shields.io/badge/architecture%20report-arcade--agent-4c6ef5)](https://github.com/tuannx/arcade-agent-action)
+
 Internal doctrine for red-team agents. A PR from an agent must not claim
 more than its evidence: one PR produces one machine-readable verdict,
 deterministic on re-run, traceable to an owner-stamped policy.
