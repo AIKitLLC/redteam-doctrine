@@ -14,6 +14,12 @@ Core assumptions:
   no policy edit, no secrets, no access to the owner signing key.
 - Policy and doctrine changes take effect only as owner-signed tags;
   verdicts record `policyHash` and are rejected when the stamp fails.
+- Security and boundary claims are verified by live adversarial probing
+  (SSRF/network/path-jail variants, escaping/framing/JSON/DSL injection,
+  unpinned deps/CDNs, silent dual-implementation fallbacks, ABI
+  `i32`/`2^32` wraparound, and zero credential/local-path leaks) run by
+  an independent fresh-context, read-only auditor
+  (`docs/AUDITOR-PROTOCOL.md`).
 
 Report a doctrine-level vulnerability by opening a gate finding issue
 with a reproducing fixture. Do not include credentials or secrets in

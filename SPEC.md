@@ -168,8 +168,51 @@ it does not slow the blocking path.
   `SOURCE_DATE_EPOCH` from the head commit timestamp.
 - Outputs normalized: sorted keys, stable ordering, durations isolated
   in fields excluded from verdict hashing.
+- Artifact integrity: record exact commit SHAs, host environment
+  metadata, and bit-exact artifact SHA-256 hashes (including dual-GC
+  checks where applicable), with zero fabricated numbers
+  (`docs/AUDITOR-PROTOCOL.md`).
 - Acceptance: run PR-Fast twice on the same PR; the two verdict hashes
   must be identical.
+
+## Independent audit, fairness, and live adversarial probing
+
+Automated PR gates are complemented by an independent fresh-context,
+read-only red-team audit (DOCTRINE principles 14–16) before any
+non-trivial task, benchmark, comparison, architecture/security change,
+release, or PR is declared done:
+
+- **Independent read-only audit (`docs/AUDITOR-PROTOCOL.md`):** strictly
+  separate from the author; verifies live code, Makefiles, CI workflows,
+  and executable runs on disk while leaving the working tree untouched;
+  never trusts PR bodies or self-reported tables blindly. Every
+  delegated instruction, subagent prompt, swarm plan, and workflow spec
+  must embed this role explicitly. Confirmed `P0`/`P1` findings must be
+  fixed and re-verified on the exact reported commit SHA (or reported
+  honestly as open blockers).
+- **Benchmark fairness and full-surface truth (`docs/COMPARISON.md`):**
+  side-by-side Strictly Neutral Industry-Standard Rubric plus hostile
+  Production-Buyer Stress Profile, fair incumbent credit, exact
+  Home-Field Bias Delta (`Self/Tilted - Neutral`), identical scale and
+  resolution (never `160x120` vs `1080p`/`4K`, or scalar-only vs
+  full-allocation), total host+worker RSS and bundle footprint,
+  regressions alongside wins, shipped artifacts distinguished from
+  header-only checks or `git clone` scaffolds, explicit disclosure of
+  untested/unmutated glue LOC and `--skip` suites, zero category errors,
+  and explicit `[inferred]` / `[suy luận]` tagging with verifiable
+  sources.
+- **Live adversarial probing (`docs/AUDITOR-PROTOCOL.md`):** execute
+  live inputs rather than auditing by eye alone — SSRF/network/path-jail
+  variants (`LOCALHOST`, `localhost.`, `*.local.`, `host:port`,
+  decimal/hex/octal IPs such as `2130706433`/`0x7f000001`/`0177.0.0.1`,
+  `0.0.0.0/8`, CGNAT `100.64.0.0/10`, whitespace, `../`), escaping and
+  framing/injection (`"`, `\`, `\r`/`\n`, control bytes `< 0x20`, `|`/`:`
+  smuggling, XSS/DOM sinks, DSL/JSON injection verified with strict
+  `JSON.parse`), unpinned deps/CDNs and silent dual-implementation
+  fallbacks still running in production, zero credential/local-path
+  leaks, `NaN`/`±Inf`/non-integer and `i32`/`2^32` modulo wraparound
+  across JS/Swift/C/WASM boundaries, cancel/race conditions, orphan
+  child processes, and RSS soak growth.
 
 ## Distribution — one Decision Core, three adapters
 

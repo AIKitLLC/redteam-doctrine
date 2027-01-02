@@ -21,6 +21,21 @@ One PR produces one `verdict.json`. You explain evidence; you never judge.
 5. Open the PR. Attach or link `verdict.json`. The PR body states facts
    from the verdict only.
 
+## Independent red-team pass
+
+For any non-trivial task, benchmark, comparison, architecture/security
+change, release, or PR, run an independent fresh-context, read-only
+auditor pass (`docs/AUDITOR-PROTOCOL.md`) against the exact commit SHA
+before claiming done:
+
+- Verify live code, build files, CI workflows, and executable runs on
+  disk; never trust PR prose or self-reported tables.
+- Apply dual-rubric benchmark fairness and full-surface truth
+  (`docs/COMPARISON.md`) and live adversarial probing
+  (`docs/AUDITOR-PROTOCOL.md`).
+- Fix and re-verify confirmed `P0`/`P1` findings on the exact reported
+  SHA (or report them honestly as open blockers).
+
 ## Contributing a gate or rule
 
 Open a rule-proposal issue with three artifacts: a planted bad PR that
